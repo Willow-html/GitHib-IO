@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#f5f5f7" id="theme-color-meta" />
-  <title>Willow Apps</title>
+  <title>Willow Apps 入口</title>
   <link rel="icon" type="image/png" href="icon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
   <style>
@@ -238,9 +238,8 @@
     <h1>我的工具箱</h1>
     <div class="toolbar">
       <button id="themeToggleBtn" title="切換深色/淺色模式">🌙</button>
-      <button id="toggleEditBtn" class="hidden">🔒 管理</button>
+      <button id="toggleEditBtn" class="hidden">管理卡片</button>
       <button id="addBtn" class="primary hidden">＋ 新增</button>
-      <button id="changePwdBtn" class="hidden">改密碼</button>
       <button id="exportBtn" class="hidden">匯出 JSON</button>
       <button id="importBtn" class="hidden">匯入 JSON</button>
       <button id="resetBtn" class="danger hidden">重設預設</button>
@@ -284,26 +283,9 @@
     </form>
   </dialog>
 
-  <!-- 密碼輸入視窗 -->
-  <dialog id="pwdModal">
-    <form method="dialog" id="pwdForm">
-      <h2 id="pwdModalTitle" style="margin-top:0; font-size:1.15rem;">解鎖管理模式</h2>
-      <div class="form-group">
-        <label for="pwdInput" id="pwdLabel">請輸入管理密碼</label>
-        <input type="password" id="pwdInput" inputmode="numeric" placeholder="輸入密碼" required />
-      </div>
-      <div class="modal-footer">
-        <button type="button" id="cancelPwdBtn">取消</button>
-        <button type="submit" class="primary">確認</button>
-      </div>
-    </form>
-  </dialog>
-
   <script>
     const STORAGE_KEY = "willow_portal_links_v1";
     const THEME_KEY = "willow_portal_theme_v1";
-    const PWD_HASH_KEY = "willow_portal_pwd_hash_v1";
-    const DEFAULT_PWD_HASH = "724d381b8e3015e38326a8b7688a719937a9c8e9c9a2e9820713b7238a5c3037";
 
     const DEFAULT_LINKS = [
       {
@@ -352,13 +334,11 @@
 
     let links = loadLinks();
     let isEditing = false;
-    let pwdMode = "unlock";
 
     const grid = document.getElementById("cardGrid");
     const themeToggleBtn = document.getElementById("themeToggleBtn");
     const toggleEditBtn = document.getElementById("toggleEditBtn");
     const addBtn = document.getElementById("addBtn");
-    const changePwdBtn = document.getElementById("changePwdBtn");
     const exportBtn = document.getElementById("exportBtn");
     const importBtn = document.getElementById("importBtn");
     const resetBtn = document.getElementById("resetBtn");
@@ -374,17 +354,11 @@
     const iconInput = document.getElementById("iconInput");
     const colorInput = document.getElementById("colorInput");
 
-    const pwdModal = document.getElementById("pwdModal");
-    const pwdForm = document.getElementById("pwdForm");
-    const pwdModalTitle = document.getElementById("pwdModalTitle");
-    const pwdLabel = document.getElementById("pwdLabel");
-    const pwdInput = document.getElementById("pwdInput");
-
-    // --- 檢查網址 hash 是否包含 admin=1 ---
+    // --- 檢查網址 hash 是否為 #admin=998101 ---
     function isAdminHashEnabled() {
       const hash = window.location.hash.replace(/^#/, "");
       const params = new URLSearchParams(hash);
-      return params.get("admin") === "1";
+      return params.get("admin") === "998101";
     }
 
     function syncAdminVisibility() {
@@ -414,73 +388,19 @@
       applyTheme(current === "light" ? "dark" : "light");
     });
 
-    // --- SHA-256 雜湊 ---
-    async function sha256(text) {
-      const encoder = new TextEncoder();
-      const data = encoder.encode(text);
-      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-      return Array.from(new Uint8Array(hashBuffer))
-        .map(b => b.toString(16).padStart(2, "0"))
-        .join("");
-    }
-
-    function getStoredPwdHash() {
-      return localStorage.getItem(PWD_HASH_KEY) || DEFAULT_PWD_HASH;
-    }
-
-    // --- 管理模式切換與密碼驗證 ---
+    // --- 管理模式切換（免密碼） ---
     function setEditState(editing) {
       isEditing = editing;
       document.body.classList.toggle("editing", isEditing);
-      toggleEditBtn.textContent = isEditing ? "🔓 完成" : "🔒 管理";
-      [addBtn, changePwdBtn, exportBtn, importBtn, resetBtn].forEach(btn =>
+      toggleEditBtn.textContent = isEditing ? "完成管理" : "管理卡片";
+      [addBtn, exportBtn, importBtn, resetBtn].forEach(btn =>
         btn.classList.toggle("hidden", !isEditing)
       );
       render();
     }
 
     toggleEditBtn.addEventListener("click", () => {
-      if (isEditing) {
-        setEditState(false);
-        return;
-      }
-      pwdMode = "unlock";
-      pwdModalTitle.textContent = "解鎖管理模式";
-      pwdLabel.textContent = "請輸入管理密碼";
-      pwdInput.value = "";
-      pwdModal.showModal();
-    });
-
-    changePwdBtn.addEventListener("click", () => {
-      pwdMode = "change";
-      pwdModalTitle.textContent = "設定新管理密碼";
-      pwdLabel.textContent = "請輸入新的管理密碼（設定後僅儲存在此裝置瀏覽器）";
-      pwdInput.value = "";
-      pwdModal.showModal();
-    });
-
-    document.getElementById("cancelPwdBtn").addEventListener("click", () => pwdModal.close());
-
-    pwdForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const val = pwdInput.value.trim();
-      if (!val) return;
-      const hash = await sha256(val);
-
-      if (pwdMode === "unlock") {
-        if (hash === getStoredPwdHash()) {
-          pwdModal.close();
-          setEditState(true);
-        } else {
-          alert("密碼錯誤");
-          pwdInput.value = "";
-          pwdInput.focus();
-        }
-      } else if (pwdMode === "change") {
-        localStorage.setItem(PWD_HASH_KEY, hash);
-        pwdModal.close();
-        alert("密碼已更新！若要寫死在程式碼中，可將此雜湊值替換 DEFAULT_PWD_HASH：\n" + hash);
-      }
+      setEditState(!isEditing);
     });
 
     // --- 資料讀寫與渲染 ---
