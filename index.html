@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f5f7" id="theme-color-meta" />
+  <title>Willow Apps 入口</title>
+  <style>
+    :root[data-theme="light"] {
+      --bg: #f5f5f7;
+      --card-bg: #ffffff;
+      --text: #1d1d1f;
+      --subtext: #6e6e73;
+      --border: #e5e5ea;
+      --accent: #007aff;
+      --danger: #ff3b30;
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #121214;
+      --card-bg: #1c1c1e;
+      --text: #f5f5f7;
+      --subtext: #98989d;
+      --border: #2c2c2e;
+      --accent: #0a84ff;
+      --danger: #ff453a;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: env(safe-area-inset-top, 20px) 16px 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      max-width: 900px;
+      margin-inline: auto;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 4px 20px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    button.danger {
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.2s ease;
+      min-height: 126px;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .card-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin: 0;
+      word-break: break-word;
+    }
+
+    .card-desc {
+      font-size: 0.88rem;
+      color: var(--subtext);
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    .card-url {
+      font-size: 0.75rem;
+      color: var(--subtext);
+      margin-top: 12px;
+      opacity: 0.8;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .edit-actions {
+      display: none;
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    body.editing .edit-actions {
+      display: flex;
+    }
+
+    body.editing .card {
+      cursor: default;
+    }
+
+    .edit-actions button {
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 0.8rem;
+    }
+
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--card-bg);
+      color: var(--text);
+      padding: 20px;
+      width: min(92vw, 400px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.45);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--subtext);
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>我的工具箱</h1>
+    <div class="toolbar">
+      <button id="themeToggleBtn" title="切換深色/淺色模式">🌙</button>
+      <button id="toggleEditBtn" class="hidden">🔒 管理</button>
+      <button id="addBtn" class="primary hidden">＋ 新增</button>
+      <button id="changePwdBtn" class="hidden">改密碼</button>
+      <button id="exportBtn" class="hidden">匯出 JSON</button>
+      <button id="importBtn" class="hidden">匯入 JSON</button>
+      <button id="resetBtn" class="danger hidden">重設預設</button>
+      <input type="file" id="importFile" accept=".json" class="hidden" />
+    </div>
+  </header>
+
+  <main class="grid" id="cardGrid"></main>
+
+  <!-- 新增/編輯卡片視窗 -->
+  <dialog id="cardModal">
+    <form method="dialog" id="cardForm">
+      <h2 id="modalTitle" style="margin-top:0; font-size:1.15rem;">新增連結卡片</h2>
+      <input type="hidden" id="editIndex" />
+      <div class="form-group">
+        <label for="titleInput">名稱</label>
+        <input type="text" id="titleInput" placeholder="例如：Expense Tracker" required />
+      </div>
+      <div class="form-group">
+        <label for="urlInput">網址 (URL)</label>
+        <input type="url" id="urlInput" placeholder="https://willow-html.github.io/..." required />
+      </div>
+      <div class="form-group">
+        <label for="descInput">簡短說明</label>
+        <input type="text" id="descInput" placeholder="例如：極簡日常記帳本" />
+      </div>
+      <div class="form-group" style="display:flex; gap:10px;">
+        <div style="flex:1;">
+          <label for="iconInput">圖示 (Emoji)</label>
+          <input type="text" id="iconInput" value="🔗" maxlength="4" />
+        </div>
+        <div style="flex:1;">
+          <label for="colorInput">底色</label>
+          <input type="color" id="colorInput" value="#e3f2fd" style="height:41px; padding:4px;" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="cancelModalBtn">取消</button>
+        <button type="submit" class="primary">儲存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 密碼輸入視窗 -->
+  <dialog id="pwdModal">
+    <form method="dialog" id="pwdForm">
+      <h2 id="pwdModalTitle" style="margin-top:0; font-size:1.15rem;">解鎖管理模式</h2>
+      <div class="form-group">
+        <label for="pwdInput" id="pwdLabel">請輸入管理密碼</label>
+        <input type="password" id="pwdInput" inputmode="numeric" placeholder="輸入密碼" required />
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="cancelPwdBtn">取消</button>
+        <button type="submit" class="primary">確認</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = "willow_portal_links_v1";
+    const THEME_KEY = "willow_portal_theme_v1";
+    const PWD_HASH_KEY = "willow_portal_pwd_hash_v1";
+    // 預設密碼 "998101" 的 SHA-256 雜湊值
+    const DEFAULT_PWD_HASH = "e2f1bd8a8b146260d2026f73ee462f5a912a36243b2421265c96182c771fc25a";
+
+    const DEFAULT_LINKS = [
+      {
+        title: "Expense Tracker",
+        url: "https://willow-html.github.io/Expense-Tracker/",
+        desc: "極簡記帳本與雲端備份",
+        icon: "💰",
+        color: "#fce4ec"
+      },
+      {
+        title: "Pocket Notes",
+        url: "https://willow-html.github.io/Pocket-Notes/",
+        desc: "彩色卡片抽屜便簽",
+        icon: "🗂️",
+        color: "#e3f2fd"
+      },
+      {
+        title: "Date Calc",
+        url: "https://willow-html.github.io/Date_Calc/",
+        desc: "日期天數與區間計算器",
+        icon: "📅",
+        color: "#fff8e1"
+      },
+      {
+        title: "Easy Splitter",
+        url: "https://willow-html.github.io/Easy-Splitter/",
+        desc: "分帳與費用拆算工具",
+        icon: "🧾",
+        color: "#e8f5e9"
+      },
+      {
+        title: "TW Stock Calculator",
+        url: "https://willow-html.github.io/TW-stock-calculator/",
+        desc: "台股損益與手續費試算",
+        icon: "📈",
+        color: "#f3e5f5"
+      },
+      {
+        title: "Note Keeper",
+        url: "https://willow-html.github.io/Note-Keeper/",
+        desc: "本地密碼保護筆記本",
+        icon: "🔒",
+        color: "#e0f7fa"
+      }
+    ];
+
+    let links = loadLinks();
+    let isEditing = false;
+    let pwdMode = "unlock";
+
+    const grid = document.getElementById("cardGrid");
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    const toggleEditBtn = document.getElementById("toggleEditBtn");
+    const addBtn = document.getElementById("addBtn");
+    const changePwdBtn = document.getElementById("changePwdBtn");
+    const exportBtn = document.getElementById("exportBtn");
+    const importBtn = document.getElementById("importBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const importFile = document.getElementById("importFile");
+
+    const modal = document.getElementById("cardModal");
+    const form = document.getElementById("cardForm");
+    const modalTitle = document.getElementById("modalTitle");
+    const editIndexInput = document.getElementById("editIndex");
+    const titleInput = document.getElementById("titleInput");
+    const urlInput = document.getElementById("urlInput");
+    const descInput = document.getElementById("descInput");
+    const iconInput = document.getElementById("iconInput");
+    const colorInput = document.getElementById("colorInput");
+
+    const pwdModal = document.getElementById("pwdModal");
+    const pwdForm = document.getElementById("pwdForm");
+    const pwdModalTitle = document.getElementById("pwdModalTitle");
+    const pwdLabel = document.getElementById("pwdLabel");
+    const pwdInput = document.getElementById("pwdInput");
+
+    // --- 檢查網址 hash 是否包含 admin=1 ---
+    function isAdminHashEnabled() {
+      const hash = window.location.hash.replace(/^#/, "");
+      const params = new URLSearchParams(hash);
+      return params.get("admin") === "1";
+    }
+
+    function syncAdminVisibility() {
+      const enabled = isAdminHashEnabled();
+      toggleEditBtn.classList.toggle("hidden", !enabled);
+      if (!enabled && isEditing) {
+        setEditState(false);
+      }
+    }
+
+    syncAdminVisibility();
+    window.addEventListener("hashchange", syncAdminVisibility);
+
+    // --- 主題切換（預設 Light） ---
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(THEME_KEY, theme);
+      themeToggleBtn.textContent = theme === "dark" ? "☀️" : "🌙";
+      document.getElementById("theme-color-meta").content = theme === "dark" ? "#121214" : "#f5f5f7";
+    }
+
+    const savedTheme = localStorage.getItem(THEME_KEY) || "light";
+    applyTheme(savedTheme);
+
+    themeToggleBtn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      applyTheme(current === "light" ? "dark" : "light");
+    });
+
+    // --- SHA-256 雜湊 ---
+    async function sha256(text) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(text);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, "0"))
+        .join("");
+    }
+
+    function getStoredPwdHash() {
+      return localStorage.getItem(PWD_HASH_KEY) || DEFAULT_PWD_HASH;
+    }
+
+    // --- 管理模式切換與密碼驗證 ---
+    function setEditState(editing) {
+      isEditing = editing;
+      document.body.classList.toggle("editing", isEditing);
+      toggleEditBtn.textContent = isEditing ? "🔓 完成" : "🔒 管理";
+      [addBtn, changePwdBtn, exportBtn, importBtn, resetBtn].forEach(btn =>
+        btn.classList.toggle("hidden", !isEditing)
+      );
+      render();
+    }
+
+    toggleEditBtn.addEventListener("click", () => {
+      if (isEditing) {
+        setEditState(false);
+        return;
+      }
+      pwdMode = "unlock";
+      pwdModalTitle.textContent = "解鎖管理模式";
+      pwdLabel.textContent = "請輸入管理密碼";
+      pwdInput.value = "";
+      pwdModal.showModal();
+    });
+
+    changePwdBtn.addEventListener("click", () => {
+      pwdMode = "change";
+      pwdModalTitle.textContent = "設定新管理密碼";
+      pwdLabel.textContent = "請輸入新的管理密碼（設定後僅儲存在此裝置瀏覽器）";
+      pwdInput.value = "";
+      pwdModal.showModal();
+    });
+
+    document.getElementById("cancelPwdBtn").addEventListener("click", () => pwdModal.close());
+
+    pwdForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const val = pwdInput.value.trim();
+      if (!val) return;
+      const hash = await sha256(val);
+
+      if (pwdMode === "unlock") {
+        if (hash === getStoredPwdHash()) {
+          pwdModal.close();
+          setEditState(true);
+        } else {
+          alert("密碼錯誤");
+          pwdInput.value = "";
+          pwdInput.focus();
+        }
+      } else if (pwdMode === "change") {
+        localStorage.setItem(PWD_HASH_KEY, hash);
+        pwdModal.close();
+        alert("密碼已更新！若要寫死在程式碼中，可將此雜湊值替換 DEFAULT_PWD_HASH：\n" + hash);
+      }
+    });
+
+    // --- 資料讀寫與渲染 ---
+    function loadLinks() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : [...DEFAULT_LINKS];
+      } catch {
+        return [...DEFAULT_LINKS];
+      }
+    }
+
+    function saveLinks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(links));
+      render();
+    }
+
+    function render() {
+      grid.innerHTML = "";
+      links.forEach((item, index) => {
+        const card = document.createElement(isEditing ? "div" : "a");
+        card.className = "card";
+        if (!isEditing) {
+          card.href = item.url;
+          card.target = "_blank";
+          card.rel = "noopener noreferrer";
+        }
+
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <div class="card-icon" style="background:${item.color || '#e3f2fd'}">${item.icon || '🔗'}</div>
+              <h2 class="card-title">${escapeHtml(item.title)}</h2>
+            </div>
+            <p class="card-desc">${escapeHtml(item.desc || "")}</p>
+          </div>
+          <div>
+            <div class="card-url">${escapeHtml(item.url)}</div>
+            <div class="edit-actions">
+              <button type="button" onclick="moveCard(${index}, -1)" ${index === 0 ? "disabled" : ""}>↑</button>
+              <button type="button" onclick="moveCard(${index}, 1)" ${index === links.length - 1 ? "disabled" : ""}>↓</button>
+              <button type="button" onclick="openEdit(${index})">編輯</button>
+              <button type="button" class="danger" onclick="deleteCard(${index})">刪除</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    addBtn.addEventListener("click", () => {
+      modalTitle.textContent = "新增連結卡片";
+      editIndexInput.value = "";
+      form.reset();
+      iconInput.value = "🔗";
+      colorInput.value = "#e3f2fd";
+      modal.showModal();
+    });
+
+    document.getElementById("cancelModalBtn").addEventListener("click", () => modal.close());
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const entry = {
+        title: titleInput.value.trim(),
+        url: urlInput.value.trim(),
+        desc: descInput.value.trim(),
+        icon: iconInput.value.trim() || "🔗",
+        color: colorInput.value
+      };
+      const idx = editIndexInput.value;
+      if (idx === "") {
+        links.push(entry);
+      } else {
+        links[Number(idx)] = entry;
+      }
+      saveLinks();
+      modal.close();
+    });
+
+    window.openEdit = (index) => {
+      const item = links[index];
+      modalTitle.textContent = "編輯連結卡片";
+      editIndexInput.value = index;
+      titleInput.value = item.title;
+      urlInput.value = item.url;
+      descInput.value = item.desc || "";
+      iconInput.value = item.icon || "🔗";
+      colorInput.value = item.color || "#e3f2fd";
+      modal.showModal();
+    };
+
+    window.deleteCard = (index) => {
+      if (confirm(`確定要刪除「${links[index].title}」嗎？`)) {
+        links.splice(index, 1);
+        saveLinks();
+      }
+    };
+
+    window.moveCard = (index, delta) => {
+      const target = index + delta;
+      if (target < 0 || target >= links.length) return;
+      [links[index], links[target]] = [links[target], links[index]];
+      saveLinks();
+    };
+
+    exportBtn.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(links, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "willow-links.json";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    importBtn.addEventListener("click", () => importFile.click());
+
+    importFile.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed)) {
+            links = parsed;
+            saveLinks();
+            alert("匯入成功！");
+          }
+        } catch {
+          alert("JSON 格式錯誤");
+        }
+      };
+      reader.readAsText(file);
+      importFile.value = "";
+    });
+
+    resetBtn.addEventListener("click", () => {
+      if (confirm("確定要還原為程式碼中的預設清單嗎？")) {
+        links = [...DEFAULT_LINKS];
+        saveLinks();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
